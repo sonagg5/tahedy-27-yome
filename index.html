@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEVEL UP – HASSAN | تحدي الـ 27 يومًا</title>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'Tajawal', 'sans-serif'] },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#111113',
+            elevated: '#18181b',
+            emerald: {
+              DEFAULT: '#10b981',
+              glow: '#22c55e',
+              dark: '#059669'
+            },
+            gold: {
+              DEFAULT: '#eab308',
+              soft: '#f59e0b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { font-family: 'Cairo', 'Tajawal', sans-serif; box-sizing: border-box; }
+    body { background-color: #09090b; color: #fafafa; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #2a2f3a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .pop-check { animation: popCheck 0.25s ease-out; }
+    @keyframes popCheck { 0% { transform: scale(0.92); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .progress-bar-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sidebar-link.active {
+      background: linear-gradient(90deg, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.03) 100%);
+      border-right: 3px solid #10b981;
+      color: #ffffff;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #report-modal, #report-modal * { visibility: visible !important; }
+      #report-modal { position: absolute !important; inset: 0 !important; background: #fff !important; color: #111 !important; padding: 20px !important; }
+      .no-print { display: none !important; }
+      .print-dark-text { color: #111 !important; }
+      .print-border { border-color: #ddd !important; background: #f9f9f9 !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-gray-100 min-h-screen flex">
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 right-0 h-screen w-72 bg-surface border-l border-white/5 z-50 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+    <!-- Brand -->
+    <div class="p-5 border-b border-white/5 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-wide text-white leading-none">LEVEL UP – <span class="text-gold">HASSAN</span></h1>
+            <p class="text-[9px] text-gray-400 tracking-wider mt-1 font-semibold">BUILD YOURSELF. ONE DAY AT A TIME.</p>
+          </div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- XP Mini Card -->
+    <div class="mx-4 mt-4 p-3 rounded-xl bg-elevated/80 border border-white/5">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="text-gold font-bold flex items-center gap-1"><i data-lucide="award" class="w-3.5 h-3.5"></i> <span id="sidebar-level">Beginner</span></span>
+        <span class="text-gray-300 font-semibold"><span id="sidebar-xp">0</span> XP</span>
+      </div>
+      <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+        <div id="sidebar-xp-bar" class="h-full bg-gradient-to-l from-gold to-emerald-500 rounded-full progress-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="text-[10px] text-gray-400 mt-1.5 flex justify-between">
+        <span>الهدف: ZERO BACKLOG</span>
+        <span class="text-emerald-400 font-semibold">21 يناير</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm" id="nav-links">
+      <button data-page="dashboard" onclick="navigate('dashboard')" class="sidebar-link active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>لوحة التحكم</span>
+      </button>
+      <button data-page="tasks" onclick="navigate('tasks')" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="flex items-center gap-3"><i data-lucide="check-square" class="w-4 h-4"></i><span>مهام اليوم</span></span>
+        <span id="nav-overdue-badge" class="hidden text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-bold">0</span>
+      </button>
+      <button data-page="study" onclick="navigate('study')" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="flex items-center gap-3"><i data-lucide="graduation-cap" class="w-4 h-4"></i><span>الدراسة</span></span>
+        <span id="nav-backlog-badge" class="text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full font-bold">121</span>
+      </button>
+      <button data-page="worship" onclick="navigate('worship')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="moon-star" class="w-4 h-4"></i><span>العبادات</span>
+      </button>
+      <button data-page="workout" onclick="navigate('workout')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="dumbbell" class="w-4 h-4"></i><span>التمرين</span>
+      </button>
+      <button data-page="reading" onclick="navigate('reading')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="book-open" class="w-4 h-4"></i><span>القراءة</span>
+      </button>
+      <button data-page="challenges" onclick="navigate('challenges')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="flame" class="w-4 h-4"></i><span>التحديات اليومية</span>
+      </button>
+      <button data-page="sleep" onclick="navigate('sleep')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="alarm-clock" class="w-4 h-4"></i><span>النوم والاستيقاظ</span>
+      </button>
+      <button data-page="habits" onclick="navigate('habits')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="repeat" class="w-4 h-4"></i><span>العادات الشخصية</span>
+      </button>
+      <button data-page="analytics" onclick="navigate('analytics')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>الإحصائيات</span>
+      </button>
+      <button data-page="settings" onclick="navigate('settings')" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <i data-lucide="settings" class="w-4 h-4"></i><span>الإعدادات</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-white/5 text-[11px] text-gray-500 text-center">
+      تحدي 26 ديسمبر 2026 ← 21 يناير 2027
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-white/5 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-surface border border-white/10 text-gray-200 hover:text-white">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 id="header-title" class="text-base sm:text-lg font-bold text-white">لوحة التحكم</h2>
+          <p id="header-subtitle" class="text-xs text-gray-400">ZERO BACKLOG – 21 JANUARY</p>
+        </div>
+      </div>
+
+      <!-- Global Challenge Day Selector -->
+      <div class="flex items-center gap-2 bg-surface border border-white/10 rounded-xl p-1.5">
+        <button onclick="shiftDay(-1)" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-300 hover:text-white transition" title="اليوم السابق">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <div class="flex flex-col items-center px-2 min-w-[140px]">
+          <select id="global-day-select" onchange="selectDay(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-white text-center focus:outline-none cursor-pointer"></select>
+          <span id="global-day-meta" class="text-[10px] text-emerald-400 font-semibold">اليوم 1 من 27</span>
+        </div>
+        <button onclick="shiftDay(1)" class="p-1.5 rounded-lg hover:bg-white/10 text-gray-300 hover:text-white transition" title="اليوم التالي">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button onclick="jumpToToday()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-[11px] font-bold transition mr-1" title="الانتقال إلى اليوم">
+          <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> اليوم
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Page Container -->
+    <main id="app-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6 fade-in"></main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] space-y-2 pointer-events-none"></div>
+
+  <!-- Generic Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/75 z-[90] hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-surface border border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-white">تأكيد الإجراء</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-gray-300 mb-6"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-elevated text-gray-300 hover:text-white text-sm font-semibold">إلغاء</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Add/Edit Modal -->
+  <div id="task-modal" class="fixed inset-0 bg-black/75 z-[90] hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-surface border border-white/10 rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="task-modal-title" class="text-lg font-bold text-white">إضافة مهمة جديدة</h3>
+        <button onclick="closeTaskModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="task-form" onsubmit="saveTaskForm(event)" class="space-y-4">
+        <input type="hidden" id="task-id" />
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">عنوان المهمة *</label>
+          <input id="task-title" required placeholder="مثال: حل 20 سؤال فيزياء" class="w-full bg-elevated border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">القسم</label>
+            <select id="task-category" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="الدراسة">الدراسة</option>
+              <option value="العبادات">العبادات</option>
+              <option value="التمرين">التمرين</option>
+              <option value="القراءة">القراءة</option>
+              <option value="المهام الشخصية">المهام الشخصية</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">الأولوية</label>
+            <select id="task-priority" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="عالية">عالية</option>
+              <option value="متوسطة" selected>متوسطة</option>
+              <option value="منخفضة">منخفضة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">تاريخ الاستحقاق</label>
+            <select id="task-due-date" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">ملاحظات (اختياري)</label>
+          <textarea id="task-notes" rows="2" placeholder="أي تفاصيل أو ملاحظات..." class="w-full bg-elevated border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl bg-elevated text-gray-300 hover:text-white text-sm font-semibold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i> حفظ المهمة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Daily Report Printable Modal -->
+  <div id="report-modal" class="fixed inset-0 bg-black/80 z-[95] hidden items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-surface border border-white/10 rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-auto fade-in print-border">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5 print-border">
+        <div>
+          <h3 class="text-xl font-extrabold text-white print-dark-text">التقرير اليومي – LEVEL UP HASSAN</h3>
+          <p id="report-date-label" class="text-xs text-emerald-400 mt-1"></p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i> طباعة / حفظ PDF
+          </button>
+          <button onclick="closeReportModal()" class="p-2 rounded-xl bg-elevated text-gray-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="report-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & CHALLENGE CONFIGURATION (26 Dec 2026 -> 21 Jan 2027)
+    // =========================================================================
+    const STORAGE_KEY = 'levelUpHassanData_v1';
+    const START_DATE = '2026-12-26';
+    const END_DATE = '2027-01-21';
+
+    const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    function generateChallengeDates() {
+      const dates = [];
+      let cur = new Date(START_DATE + 'T00:00:00');
+      const end = new Date(END_DATE + 'T00:00:00');
+      let dayNum = 1;
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        const iso = `${y}-${m}-${d}`;
+        dates.push({
+          dayNum,
+          iso,
+          dayOfWeek: cur.getDay(),
+          dayName: ARABIC_DAYS[cur.getDay()],
+          label: `${d}/${m}/${y}`
+        });
+        cur.setDate(cur.getDate() + 1);
+        dayNum++;
+      }
+      return dates;
+    }
+
+    const CHALLENGE_DATES = generateChallengeDates(); // Exactly 27 days
+
+    // 27 Unique Original Arabic Motivational Quotes
+    const DAILY_QUOTES = [
+      'لا تنتظر أن تصبح مستعدًا، ابدأ لتصبح مستعدًا.',
+      'كل محاضرة تنهيها تقرّبك خطوة حقيقية من هدفك.',
+      'الانضباط هو أن تفي بوعدك لنفسك حتى عندما يغيب الحماس.',
+      'لا تقارن بدايتك بنهاية شخص آخر؛ ركّز على نسختك الأفضل.',
+      'الإنجاز الحقيقي هو أن تستمر حتى في الأيام الصعبة.',
+      'ساعة واحدة من التركيز الصادق تسبق ساعات من التشتت.',
+      'تراكم اليوم يصبح عبئًا غدًا، وإنجاز اليوم يصبح راحة غدًا.',
+      'أنت لست بحاجة إلى الكمال، أنت بحاجة إلى الاستمرار.',
+      'الفارق بين الحلم والهدف هو خطة يومية وتنفيذ صبور.',
+      'ابدأ بالخطوة الأصعب صباحًا، وستجد بقية اليوم أسهل.',
+      'النوم الجيد ليس كسلًا؛ بل وقود العقل للتركيز والتعلم.',
+      'كل صلاة في وقتها تعيد ترتيب قلبك ويومك من جديد.',
+      'العادات الصغيرة اليومية تبني نتائج عظيمة مع الوقت.',
+      'تذكّر لماذا بدأت كلما شعرت بالرغبة في التوقف.',
+      'لا تؤجل ما يمكنك إنجازه الآن إلى يوم قد يكون أكثر ازدحامًا.',
+      'القوة الحقيقية تظهر عندما تكمل ما بدأته دون ضجيج.',
+      'راجع أخطاءك بهدوء، فكل خطأ درس يوفر عليك وقتًا لاحقًا.',
+      'الصبر على المذاكرة اليوم يفتح لك أبوابًا كثيرة غدًا.',
+      'خطوة صغيرة في الاتجاه الصحيح أفضل من الوقوف طويلًا.',
+      'احترم وقتك، فالساعات التي تضيع لا تعود.',
+      'كن فخورًا بكل يوم لم تستسلم فيه للعادة القديمة.',
+      'التركيز يعني أن تقول لا لكل ما يسرق طاقتك عن هدفك.',
+      'جسمك القوي يساعد عقلك على الصمود أمام ضغط الدراسة.',
+      'نصف الطريق أُنجز حين قررت أن تواجه التراكم بصدق.',
+      'اقتربت النهاية؛ اجعل آخر أيام التحدي هي الأقوى.',
+      'الالتزام الهادئ يصنع تحولات يلاحظها الجميع لاحقًا.',
+      'أنهيت التحدي بعزيمتك؛ حافظ على هذا النسق في كل أيامك القادمة.'
+    ];
+
+    // 27 Unique Daily Challenges (Religious, Academic, Physical)
+    const DAILY_CHALLENGES = [
+      { r: ['صلاة الفجر في وقتها', 'ابدأ يومك بصلاة الفجر في وقتها.'], a: ['بداية التراكم', 'أنهِ محاضرة واحدة صعبة بتركيز كامل.'], p: ['حركة خفيفة', 'امشِ 20 دقيقة بانتظام.'] },
+      { r: ['أذكار الصباح', 'اقرأ أذكار الصباح كاملة بخشوع.'], a: ['ملخص مركز', 'اكتب ملخصًا من نصف صفحة لأهم فكرة درستها.'], p: ['إحماء وراحة', '5 دقائق إطالة خفيفة للجسم.'] },
+      { r: ['ورد القرآن', 'اقرأ صفحتين على الأقل من القرآن الكريم.'], a: ['حل أسئلة', 'حل 15 سؤالًا تدريبيًا بعد المحاضرة.'], p: ['تمرين صدر وذراعين', 'أكمل تمرين اليوم بإتقان وتنفس سليم.'] },
+      { r: ['أذكار المساء', 'التزم بأذكار المساء قبل الغروب أو بعده.'], a: ['مراجعة سريعة', 'راجع درسًا قديمًا لمدة 25 دقيقة.'], p: ['مشي منتظم', 'مشي خفيف لمدة 25 دقيقة.'] },
+      { r: ['الصلوات الخمس', 'حافظ على الصلوات الخمس في أوقاتها.'], a: ['اختبار ذاتي', 'اختبر نفسك في درس اليوم دون النظر للحل.'], p: ['تمرين رجل وبطن', 'أدِّ التمرين بتدرج وهدوء.'] },
+      { r: ['حفظ آيات جديدة', 'احفظ 3 إلى 5 آيات جديدة بإتقان.'], a: ['مادة متراكمة', 'أنهِ محاضرتين من المواد ذات التراكم الأكبر.'], p: ['استشفاء نشط', 'تمارين تنفس وإطالة خفيفة 10 دقائق.'] },
+      { r: ['مراجعة الحفظ', 'راجع ما حفظته خلال الأسبوع الماضي.'], a: ['تثبيت الأخطاء', 'سجّل 5 أخطاء دراسية شائعة وتعلّم تصحيحها.'], p: ['تمرين جسم كامل', 'أنهِ تمرين الجمعة بهدوء وانتظام.'] },
+      { r: ['أذكار النوم', 'لا تنم قبل قراءة أذكار النوم.'], a: ['جلسة بومودورو', 'نفّذ جلستي تركيز (25 د/5 د) دون هاتف.'], p: ['مشي مسائي', '20 دقيقة مشي خارجي أو منزلي.'] },
+      { r: ['صلاة في المسجد', 'احرص على أداء صلاة واحدة على الأقل في المسجد.'], a: ['مراجعة الفيزياء', 'حل 10 مسائل فيزياء بخطوات مرتبة.'], p: ['راحة واعية', 'التزم بالاستشفاء وشرب ماء كافٍ.'] },
+      { r: ['أذكار الاستيقاظ', 'ابدأ يومك بأذكار الاستيقاظ والحمد.'], a: ['مراجعة الإنجليزي', 'احفظ 15 كلمة جديدة وراجع قواعدها.'], p: ['إتقان الأداء', 'ركّز على بطء الحركة ودقة التمرين.'] },
+      { r: ['تلاوة بتدبر', 'اقرأ 3 صفحات من القرآن بهدوء وتدبر.'], a: ['إنهاء كيمياء', 'أنهِ محاضرة كيمياء ولخّص معادلاتها.'], p: ['حركة خفيفة', 'تحرك 15 دقيقة لتنشيط الدورة الدموية.'] },
+      { r: ['السنن الرواتب', 'صلِّ ركعتي سنة مع إحدى الصلوات المفروضة.'], a: ['مراجعة الأحياء', 'ارسم مخططًا مبسطًا لمفهوم أحياء مهم.'], p: ['تمرين الرجل والبطن', 'أكمل تمرين الأربعاء دون استعجال.'] },
+      { r: ['الاستغفار والذكر', 'خصص 5 دقائق للاستغفار والذكر بهدوء.'], a: ['حل شامل', 'أجب عن نموذج أسئلة قصير بزمن محدد.'], p: ['استشفاء وإطالة', 'أرح عضلاتك مع إطالة بسيطة.'] },
+      { r: ['صلاة الفجر والضحى', 'صلِّ الفجر في وقتها ثم ركعتي الضحى.'], a: ['مراجعة العربي', 'راجع قاعدة نحو أو بلاغة وحل تطبيقها.'], p: ['جسم كامل', 'أنهِ تمرين اليوم مع إحماء جيد.'] },
+      { r: ['الصدقة أو الكلمة الطيبة', 'قدّم معروفًا بسيطًا أو كلمة طيبة اليوم.'], a: ['تقليص التراكم', 'أنجز محاضرة إضافية عن المعدل المعتاد.'], p: ['مشي خفيف', '25 دقيقة مشي هادئ.'] },
+      { r: ['قرآن + تفسير', 'اقرأ صفحتين مع الاطلاع على معنى آية.'], a: ['خريطة ذهنية', 'ارسم خريطة ذهنية لفصل دراسي.'], p: ['راحة واستشفاء', 'استرخِ وحافظ على نوم مبكر.'] },
+      { r: ['الالتزام بالأذكار', 'أكمل أذكار الصباح والمساء والنوم في يوم واحد.'], a: ['حل تدريبات', 'حل 20 سؤال اختيار من متعدد بتركيز.'], p: ['صدر وذراعين', 'تدرج في العدّات بأمان وإتقان.'] },
+      { r: ['مراجعة ورد الأسبوع', 'راجع كل ما قرأته أو حفظته مؤخرًا.'], a: ['تنظيف الأخطاء', 'أعد حل الأسئلة التي أخطأت فيها سابقًا.'], p: ['حركة ونشاط', '20 دقيقة مشي أو حركة خفيفة.'] },
+      { r: ['دعاء بقلب حاضر', 'خصص دقائق للدعاء لنفسك وأهلك بالتوفيق.'], a: ['جلسة عميقة', '45 دقيقة مذاكرة متواصلة دون مقاطعة.'], p: ['رجل وبطن', 'حافظ على ثبات الظهر وتنفسك.'] },
+      { r: ['صلوات في أوقاتها', 'سجّل جميع الصلوات الخمس في وقتها.'], a: ['إنجاز متوازن', 'أنهِ محاضرتين من مادتين مختلفتين.'], p: ['استشفاء', 'يوم راحة مع شرب 8 أكواب ماء.'] },
+      { r: ['حفظ جديد', 'احفظ 3 آيات جديدة وكررها.'], a: ['مراجعة شاملة', 'راجع ملخصاتك للأسبوع الماضي.'], p: ['جسم كامل', 'تمرين الجمعة بأداء نظيف.'] },
+      { r: ['تلاوة صباحية', 'اقرأ صفحة قرآن قبل البدء بالمذاكرة.'], a: ['الضغط الإيجابي', 'أنهِ أصعب محاضرة متبقية لديك اليوم.'], p: ['مشي منشط', '20 دقيقة مشي بانتظام.'] },
+      { r: ['أذكار المساء كاملة', 'لا تفوّت أذكار المساء اليوم.'], a: ['اختبار دون غش', 'اختبر نفسك في مادة علمية كاملة.'], p: ['راحة وتجهيز', 'اهتم بجودة نومك الليلة.'] },
+      { r: ['الخشوع في الصلاة', 'ركّز على الطمأنينة والخشوع في كل صلاة.'], a: ['العد التنازلي', 'أكمل حصتك اليومية من المحاضرات بالكامل.'], p: ['صدر وذراعين', 'أنهِ تمرينك مع إطالة ختامية.'] },
+      { r: ['ورد القرآن', 'اقرأ 4 صفحات من القرآن الكريم.'], a: ['تقفيل المواد', 'أنهِ جميع المحاضرات المتبقية لمادة واحدة.'], p: ['حركة خفيفة', '15–20 دقيقة مشي خفيف.'] },
+      { r: ['شكر النعمة', 'اذكر الله واشكره على الاستمرار طوال التحدي.'], a: ['اللمسة الأخيرة', 'راجع أي محاضرة أو ملاحظة متبقية.'], p: ['رجل وبطن', 'حافظ على الأداء الآمن والمستقر.'] },
+      { r: ['الثبات والاستمرار', 'نوّع نيتك للاستمرار على الخير بعد التحدي.'], a: ['ZERO BACKLOG', 'احتفل بإنجازك الدراسي وخطط للمرحلة القادمة.'], p: ['استشفاء واحتفال', 'راحة وإطالة خفيفة بعد 27 يومًا من الالتزام.'] }
+    ];
+
+    // Subjects Configuration (Total Initial = 121)
+    const SUBJECTS_CONFIG = [
+      { id: 'arabic', name: 'اللغة العربية', initial: 12, color: '#10b981', release: { 2: 1 } },      // Tue: 1
+      { id: 'english', name: 'اللغة الإنجليزية', initial: 32, color: '#3b82f6', release: { 6: 1, 2: 1 } }, // Sat: 1, Tue: 1
+      { id: 'physics', name: 'الفيزياء', initial: 33, color: '#a855f7', release: { 6: 2, 2: 2 } },    // Sat: 2, Tue: 2
+      { id: 'biology', name: 'الأحياء', initial: 24, color: '#eab308', release: { 1: 1, 4: 1 } },     // Mon: 1, Thu: 1
+      { id: 'chemistry', name: 'الكيمياء', initial: 20, color: '#f97316', release: { 2: 1 } },   // Tue: 1
+      { id: 'geology', name: 'الجيولوجيا', initial: 0, color: '#14b8a6', release: { 4: 1 } }     // Thu: 1
+    ];
+
+    // Weekly Home Workout Schedule (0=Sun ... 6=Sat)
+    const WORKOUT_SCHEDULE = {
+      0: { title: 'راحة واستشفاء', isRest: true, desc: 'يوم مخصص للتعافي والراحة. لا يُحسب كفشل في التحدي.' },
+      1: { title: 'تمرين صدر وذراعين', isRest: false, desc: 'تمارين منزلية متدرجة وآمنة للصدر والذراعين.' },
+      2: { title: 'حركة خفيفة ومشي', isRest: false, desc: 'مشي خفيف أو حركة منزلية لتنشيط الجسم.' },
+      3: { title: 'تمرين رجل وبطن', isRest: false, desc: 'تمارين متوازنة لتقوية الأرجل وعضلات البطن.' },
+      4: { title: 'راحة واستشفاء', isRest: true, desc: 'يوم استشفاء مهم لبناء القوة وتجنب الإجهاد.' },
+      5: { title: 'تمرين جسم كامل', isRest: false, desc: 'تمرين شامل ومتدرج مناسب للمبتدئين.' },
+      6: { title: 'حركة خفيفة ومشي', isRest: false, desc: 'نشاط خفيف ومشي مريح للحفاظ على اللياقة.' }
+    };
+
+    const PRAYERS = [
+      { key: 'fajr', label: 'الفجر' },
+      { key: 'dhuhr', label: 'الظهر' },
+      { key: 'asr', label: 'العصر' },
+      { key: 'maghrib', label: 'المغرب' },
+      { key: 'isha', label: 'العشاء' }
+    ];
+
+    const ADHKAR = [
+      { key: 'wake', label: 'أذكار الاستيقاظ' },
+      { key: 'morning', label: 'أذكار الصباح' },
+      { key: 'evening', label: 'أذكار المساء' },
+      { key: 'sleep', label: 'أذكار النوم' }
+    ];
+
+    // =========================================================================
+    // DEFAULT STATE & INITIALIZATION
+    // =========================================================================
+    function generateAllLectures() {
+      const lectures = [];
+      // 1. Initial Backlog (121 lectures distributed evenly across 27 days)
+      let runningIdx = 0;
+      SUBJECTS_CONFIG.forEach(subj => {
+        for (let i = 1; i <= subj.initial; i++) {
+          const dayIdx = Math.min(26, Math.floor((runningIdx / 121) * 27));
+          lectures.push({
+            id: `${subj.id}_init_${i}`,
+            subjectId: subj.id,
+            subjectName: subj.name,
+            number: i,
+            type: 'تراكم',
+            addedDate: START_DATE,
+            dueDate: CHALLENGE_DATES[dayIdx].iso,
+            completed: false,
+            completedAt: null
+          });
+          runningIdx++;
+        }
+      });
+
+      // 2. Weekly New Releases (strictly deterministic IDs so never duplicated)
+      CHALLENGE_DATES.forEach(d => {
+        SUBJECTS_CONFIG.forEach(subj => {
+          const count = subj.release[d.dayOfWeek] || 0;
+          if (count > 0) {
+            const existingCount = lectures.filter(l => l.subjectId === subj.id).length;
+            for (let k = 1; k <= count; k++) {
+              lectures.push({
+                id: `${subj.id}_rel_${d.iso}_${k}`,
+                subjectId: subj.id,
+                subjectName: subj.name,
+                number: existingCount + k,
+                type: 'جديدة',
+                addedDate: d.iso,
+                dueDate: d.iso,
+                completed: false,
+                completedAt: null
+              });
+            }
+          }
+        });
+      });
+      return lectures;
+    }
+
+    function createDefaultState() {
+      return {
+        tasks: [],
+        lectures: generateAllLectures(),
+        worship: {},       // { [iso]: { prayers: {fajr:{done,mosque},...}, adhkar: {...}, quran: {read,memorize,review,surah} } }
+        workouts: {},      // { [iso]: { done, level, notes } }
+        challenges: {},    // { [iso]: { r: false, a: false, p: false } }
+        sleep: {},         // { [iso]: { bedtime, waketime, duration } }
+        books: [
+          {
+            id: 'book_rich_dad',
+            title: 'الأب الغني والأب الفقير',
+            totalPages: 336,
+            currentPage: 0,
+            logs: {}       // { [iso]: { pagesRead, summary, takeaways } }
+          }
+        ],
+        habits: [],        // [{ id, name, history: { [iso]: true } }]
+        bonusClaimed: {}   // { [iso]: true } for daily core completion +30 XP
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.lectures || parsed.lectures.length === 0) parsed.lectures = generateAllLectures();
+        if (!parsed.books || parsed.books.length === 0) parsed.books = createDefaultState().books;
+        if (!parsed.habits) parsed.habits = [];
+        if (!parsed.bonusClaimed) parsed.bonusClaimed = {};
+        return parsed;
+      } catch (e) {
+        console.error('Error loading state:', e);
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentPage = 'dashboard';
+    let taskFilter = 'all';
+    let taskCategoryFilter = 'all';
+    let studySubjectFilter = 'all';
+    let studyStatusFilter = 'all';
+    let activeCharts = {};
+
+    // Determine initial selected day: today if within range, else Day 1 (2026-12-26)
+    function getDefaultDateISO() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      if (iso >= START_DATE && iso <= END_DATE) return iso;
+      return START_DATE;
+    }
+
+    let selectedDate = getDefaultDateISO();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateHeaderAndSidebarStats();
+      } catch (e) {
+        console.error('Error saving state:', e);
+        showToast('تعذر حفظ البيانات محليًا', 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function getDayInfo(iso) {
+      return CHALLENGE_DATES.find(d => d.iso === iso) || CHALLENGE_DATES[0];
+    }
+
+    function ensureWorshipDay(iso) {
+      if (!state.worship[iso]) {
+        const prayers = {};
+        PRAYERS.forEach(p => prayers[p.key] = { done: false, mosque: false });
+        const adhkar = {};
+        ADHKAR.forEach(a => adhkar[a.key] = false);
+        state.worship[iso] = { prayers, adhkar, quran: { read: false, memorize: false, review: false, surah: '' } };
+      }
+      return state.worship[iso];
+    }
+
+    function ensureWorkoutDay(iso) {
+      if (!state.workouts[iso]) {
+        state.workouts[iso] = { done: false, level: 'متوسط', notes: '' };
+      }
+      return state.workouts[iso];
+    }
+
+    function ensureChallengeDay(iso) {
+      if (!state.challenges[iso]) {
+        state.challenges[iso] = { r: false, a: false, p: false };
+      }
+      return state.challenges[iso];
+    }
+
+    function ensureSleepDay(iso) {
+      if (!state.sleep[iso]) {
+        state.sleep[iso] = { bedtime: '21:00', waketime: '04:00', duration: 7 };
+      }
+      return state.sleep[iso];
+    }
+
+    function calculateXP() {
+      const doneTasks = state.tasks.filter(t => t.completed).length;
+      const doneLectures = state.lectures.filter(l => l.completed).length;
+      let doneChallenges = 0;
+      Object.values(state.challenges).forEach(c => {
+        if (c.r) doneChallenges++;
+        if (c.a) doneChallenges++;
+        if (c.p) doneChallenges++;
+      });
+      const bonusCount = Object.values(state.bonusClaimed || {}).filter(Boolean).length;
+      const total = (doneTasks * 10) + (doneLectures * 20) + (doneChallenges * 15) + (bonusCount * 30);
+
+      let level = 'Beginner';
+      let nextCap = 200;
+      let prevCap = 0;
+      if (total >= 2500) { level = 'Elite'; prevCap = 2500; nextCap = 4000; }
+      else if (total >= 1400) { level = 'Advanced'; prevCap = 1400; nextCap = 2500; }
+      else if (total >= 650) { level = 'Disciplined'; prevCap = 650; nextCap = 1400; }
+      else if (total >= 200) { level = 'Consistent'; prevCap = 200; nextCap = 650; }
+
+      const pct = Math.min(100, Math.round(((total - prevCap) / Math.max(1, nextCap - prevCap)) * 100));
+      return { total, level, pct, doneTasks, doneLectures, doneChallenges };
+    }
+
+    function getDayCompletionPercent(iso) {
+      let score = 0;
+      let total = 0;
+
+      // Tasks for day
+      const dayTasks = state.tasks.filter(t => t.dueDate === iso);
+      if (dayTasks.length > 0) {
+        total += dayTasks.length;
+        score += dayTasks.filter(t => t.completed).length;
+      }
+
+      // Worship (5 prayers + 4 adhkar + quran read)
+      const w = state.worship[iso];
+      total += 10;
+      if (w) {
+        PRAYERS.forEach(p => { if (w.prayers[p.key]?.done) score += 1; });
+        ADHKAR.forEach(a => { if (w.adhkar[a.key]) score += 1; });
+        if (w.quran?.read) score += 1;
+      }
+
+      // Workout (Rest day counts as completed/not penalty)
+      const dayInfo = getDayInfo(iso);
+      const woSched = WORKOUT_SCHEDULE[dayInfo.dayOfWeek];
+      if (!woSched.isRest) {
+        total += 1;
+        if (state.workouts[iso]?.done) score += 1;
+      }
+
+      // Challenges (3)
+      const c = state.challenges[iso];
+      total += 3;
+      if (c) {
+        if (c.r) score += 1;
+        if (c.a) score += 1;
+        if (c.p) score += 1;
+      }
+
+      // Lectures due on this day
+      const dayLecs = state.lectures.filter(l => l.dueDate === iso);
+      if (dayLecs.length > 0) {
+        total += dayLecs.length;
+        score += dayLecs.filter(l => l.completed).length;
+      }
+
+      return total === 0 ? 0 : Math.round((score / total) * 100);
+    }
+
+    function getOverallCompletionPercent() {
+      const sum = CHALLENGE_DATES.reduce((acc, d) => acc + getDayCompletionPercent(d.iso), 0);
+      return Math.round(sum / CHALLENGE_DATES.length);
+    }
+
+    function getStreakDays() {
+      let streak = 0;
+      const curInfo = getDayInfo(selectedDate);
+      for (let i = curInfo.dayNum - 1; i >= 0; i--) {
+        if (getDayCompletionPercent(CHALLENGE_DATES[i].iso) >= 50) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function getOverdueTasks() {
+      return state.tasks.filter(t => !t.completed && t.dueDate < selectedDate);
+    }
+
+    function daysBetween(iso1, iso2) {
+      const d1 = new Date(iso1 + 'T00:00:00');
+      const d2 = new Date(iso2 + 'T00:00:00');
+      return Math.max(0, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorClass = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-blue-600' : 'bg-emerald-600';
+      el.className = `${colorClass} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 fade-in pointer-events-auto`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-4 h-4"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (open) {
+        sb.classList.remove('translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // HEADER & GLOBAL DAY SELECTOR
+    // =========================================================================
+    function populateDaySelectors() {
+      const globalSel = document.getElementById('global-day-select');
+      const taskSel = document.getElementById('task-due-date');
+      const opts = CHALLENGE_DATES.map(d => `<option value="${d.iso}">${d.dayName} ${d.label} (يوم ${d.dayNum})</option>`).join('');
+      globalSel.innerHTML = opts;
+      globalSel.value = selectedDate;
+      taskSel.innerHTML = opts;
+    }
+
+    function selectDay(iso) {
+      selectedDate = iso;
+      document.getElementById('global-day-select').value = iso;
+      updateHeaderAndSidebarStats();
+      renderPage(currentPage);
+    }
+
+    function shiftDay(delta) {
+      const curIdx = CHALLENGE_DATES.findIndex(d => d.iso === selectedDate);
+      const nextIdx = Math.max(0, Math.min(CHALLENGE_DATES.length - 1, curIdx + delta));
+      selectDay(CHALLENGE_DATES[nextIdx].iso);
+    }
+
+    function jumpToToday() {
+      selectDay(getDefaultDateISO());
+      showToast('تم الانتقال إلى يوم التحدي الحالي', 'info');
+    }
+
+    function updateHeaderAndSidebarStats() {
+      const dayInfo = getDayInfo(selectedDate);
+      document.getElementById('global-day-meta').textContent = `اليوم ${dayInfo.dayNum} من 27 • متبقي ${27 - dayInfo.dayNum} يوم`;
+
+      const xp = calculateXP();
+      document.getElementById('sidebar-level').textContent = xp.level;
+      document.getElementById('sidebar-xp').textContent = xp.total;
+      document.getElementById('sidebar-xp-bar').style.width = `${xp.pct}%`;
+
+      const overdueCount = getOverdueTasks().length;
+      const badge = document.getElementById('nav-overdue-badge');
+      if (overdueCount > 0) {
+        badge.textContent = overdueCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const remLectures = state.lectures.filter(l => !l.completed).length;
+      document.getElementById('nav-backlog-badge').textContent = remLectures;
+    }
+
+    // =========================================================================
+    // NAVIGATION ROUTER
+    // =========================================================================
+    const PAGE_TITLES = {
+      dashboard: ['لوحة التحكم', 'ZERO BACKLOG – 21 JANUARY'],
+      tasks: ['مهام اليوم', 'إدارة المهام اليومية وترحيل المتأخر'],
+      study: ['STUDY CONTROL CENTER', 'إدارة التراكم الدراسي والمحاضرات الجديدة'],
+      worship: ['العبادات اليومية', 'الصلوات الخمس، الأذكار، والقرآن الكريم'],
+      workout: ['التمرين المنزلي', 'برنامج متدرج وآمن للمبتدئين'],
+      reading: ['القراءة', 'الأب الغني والأب الفقير + كتبك القادمة'],
+      challenges: ['التحديات اليومية', '3 تحديات متجددة كل يوم من التحدي'],
+      sleep: ['النوم والاستيقاظ', 'الهدف المفضل للاستيقاظ: 04:00 صباحًا'],
+      habits: ['العادات الشخصية', 'مساحتك الخاصة لمتابعة العادات اليومية'],
+      analytics: ['الإحصائيات والتحليلات', 'رسوم بيانية تفاعلية حية لتقدمك'],
+      settings: ['الإعدادات والنسخ الاحتياطي', 'حفظ البيانات محليًا والتصدير والاستعادة']
+    };
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.sidebar-link').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      const [title, sub] = PAGE_TITLES[page] || PAGE_TITLES.dashboard;
+      document.getElementById('header-title').textContent = title;
+      document.getElementById('header-subtitle').textContent = sub;
+      toggleSidebar(false);
+      renderPage(page);
+    }
+
+    function destroyCharts() {
+      Object.values(activeCharts).forEach(ch => { try { ch.destroy(); } catch {} });
+      activeCharts = {};
+    }
+
+    function renderPage(page) {
+      destroyCharts();
+      const container = document.getElementById('app-content');
+      container.classList.remove('fade-in');
+      void container.offsetWidth;
+      container.classList.add('fade-in');
+
+      switch (page) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'tasks': renderTasks(container); break;
+        case 'study': renderStudy(container); break;
+        case 'worship': renderWorship(container); break;
+        case 'workout': renderWorkout(container); break;
+        case 'reading': renderReading(container); break;
+        case 'challenges': renderChallenges(container); break;
+        case 'sleep': renderSleep(container); break;
+        case 'habits': renderHabits(container); break;
+        case 'analytics': renderAnalytics(container); break;
+        case 'settings': renderSettings(container); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD PAGE
+    // =========================================================================
+    function renderDashboard(el) {
+      const dayInfo = getDayInfo(selectedDate);
+      const quote = DAILY_QUOTES[dayInfo.dayNum - 1];
+      const dayPct = getDayCompletionPercent(selectedDate);
+      const overallPct = getOverallCompletionPercent();
+      const streak = getStreakDays();
+      const xp = calculateXP();
+
+      const dayTasks = state.tasks.filter(t => t.dueDate === selectedDate);
+      const doneDayTasks = dayTasks.filter(t => t.completed).length;
+      const remLectures = state.lectures.filter(l => !l.completed).length;
+      const doneLectures = state.lectures.filter(l => l.completed).length;
+
+      const w = ensureWorshipDay(selectedDate);
+      const donePrayers = PRAYERS.filter(p => w.prayers[p.key].done).length;
+      const woSched = WORKOUT_SCHEDULE[dayInfo.dayOfWeek];
+      const woState = ensureWorkoutDay(selectedDate);
+      const cState = ensureChallengeDay(selectedDate);
+      const doneCh = (cState.r ? 1 : 0) + (cState.a ? 1 : 0) + (cState.p ? 1 : 0);
+      const mainBook = state.books[0];
+      const bookPct = Math.min(100, Math.round((mainBook.currentPage / Math.max(1, mainBook.totalPages)) * 100));
+
+      el.innerHTML = `
+        <!-- Hero Welcome Card -->
+        <div class="bg-gradient-to-l from-emerald-950/60 via-surface to-surface border border-emerald-500/20 rounded-2xl p-6 relative overflow-hidden">
+          <div class="absolute -left-10 -top-10 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 border border-gold/25 text-gold text-xs font-bold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${dayInfo.dayName} • ${dayInfo.label} (اليوم ${dayInfo.dayNum} من 27)
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">مرحبًا بك في <span class="text-emerald-400">LEVEL UP.</span></h2>
+              <p class="text-gray-300 text-sm sm:text-base flex items-center gap-2">
+                <i data-lucide="quote" class="w-4 h-4 text-gold shrink-0"></i>
+                <span>"${quote}"</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button onclick="shiftDay(-1)" class="text-[11px] px-2.5 py-1 rounded-lg bg-elevated hover:bg-white/10 text-gray-300 flex items-center gap-1">
+                  <i data-lucide="arrow-right" class="w-3 h-3"></i> جملة الأمس
+                </button>
+                <button onclick="shiftDay(1)" class="text-[11px] px-2.5 py-1 rounded-lg bg-elevated hover:bg-white/10 text-gray-300 flex items-center gap-1">
+                  جملة الغد <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-col gap-2.5 shrink-0">
+              <button onclick="navigate('tasks')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+                <i data-lucide="play" class="w-4 h-4"></i> ابدأ يومك
+              </button>
+              <button onclick="openReportModal()" class="px-5 py-3 rounded-xl bg-elevated hover:bg-white/10 border border-white/10 text-gray-100 font-bold text-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="file-text" class="w-4 h-4 text-gold"></i> عرض تقرير اليوم
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual Progress Bars -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-5 border-t border-white/10">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-gray-300">نسبة الإنجاز اليومية</span>
+                <span class="text-emerald-400">${dayPct}%</span>
+              </div>
+              <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden border border-white/5">
+                <div class="h-full bg-gradient-to-l from-emerald-400 to-emerald-600 rounded-full progress-bar-fill" style="width:${dayPct}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-gray-300">نسبة الإنجاز الإجمالية للتحدي</span>
+                <span class="text-gold">${overallPct}%</span>
+              </div>
+              <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden border border-white/5">
+                <div class="h-full bg-gradient-to-l from-gold to-emerald-500 rounded-full progress-bar-fill" style="width:${overallPct}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Stat Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          ${statCard('الأيام التي مرت', dayInfo.dayNum - 1, 'calendar-check', 'text-emerald-400')}
+          ${statCard('الأيام المتبقية', 27 - dayInfo.dayNum, 'hourglass', 'text-gold')}
+          ${statCard('المهام المكتملة', doneDayTasks, 'check-circle-2', 'text-emerald-400')}
+          ${statCard('المهام المتبقية', dayTasks.length - doneDayTasks, 'circle-dashed', 'text-amber-400')}
+          ${statCard('محاضرات متبقية', remLectures, 'layers', 'text-purple-400')}
+          ${statCard('سلسلة الالتزام', `${streak} يوم`, 'flame', 'text-orange-400')}
+        </div>
+
+        <!-- Today's Challenge Highlight -->
+        <div class="bg-surface border border-white/5 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="trophy" class="w-5 h-5 text-gold"></i> تحدي اليوم (${dayInfo.dayNum})</h3>
+            <button onclick="navigate('challenges')" class="text-xs text-emerald-400 hover:underline font-semibold">عرض الكل ←</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${challengeMini('ديني', DAILY_CHALLENGES[dayInfo.dayNum-1].r[0], DAILY_CHALLENGES[dayInfo.dayNum-1].r[1], cState.r, 'r')}
+            ${challengeMini('علمي', DAILY_CHALLENGES[dayInfo.dayNum-1].a[0], DAILY_CHALLENGES[dayInfo.dayNum-1].a[1], cState.a, 'a')}
+            ${challengeMini('جسدي', DAILY_CHALLENGES[dayInfo.dayNum-1].p[0], DAILY_CHALLENGES[dayInfo.dayNum-1].p[1], cState.p, 'p')}
+          </div>
+        </div>
+
+        <!-- Quick Sections Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          ${quickSummaryCard('الدراسة', `${doneLectures} / ${state.lectures.length}`, 'محاضرة مكتملة', 'graduation-cap', 'study', 'text-purple-400')}
+          ${quickSummaryCard('العبادات', `${donePrayers} / 5`, 'صلوات مكتملة اليوم', 'moon-star', 'worship', 'text-emerald-400')}
+          ${quickSummaryCard('الصحة والتمرين', woSched.isRest ? 'راحة واستشفاء' : (woState.done ? 'مكتمل ✓' : woSched.title), 'برنامج اليوم', 'dumbbell', 'workout', 'text-blue-400')}
+          ${quickSummaryCard('القراءة', `${bookPct}%`, `${mainBook.currentPage} / ${mainBook.totalPages} صفحة`, 'book-open', 'reading', 'text-gold')}
+          ${quickSummaryCard('التحديات اليومية', `${doneCh} / 3`, `${xp.total} XP (${xp.level})`, 'flame', 'challenges', 'text-orange-400')}
+        </div>
+      `;
+    }
+
+    function statCard(label, value, icon, colorClass) {
+      return `
+        <div class="bg-surface border border-white/5 rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <i data-lucide="${icon}" class="w-4 h-4 ${colorClass}"></i>
+          </div>
+          <div class="text-xl font-black text-white">${value}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">${label}</div>
+        </div>
+      `;
+    }
+
+    function challengeMini(tag, title, desc, done, key) {
+      return `
+        <div onclick="toggleChallenge('${key}')" class="cursor-pointer p-4 rounded-xl border transition-all ${done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-elevated border-white/5 hover:border-white/15'}">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-gray-300'}">${tag}</span>
+            <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4 ${done ? 'text-emerald-400' : 'text-gray-500'}"></i>
+          </div>
+          <div class="text-sm font-bold text-white">${title}</div>
+          <p class="text-[11px] text-gray-400 mt-1">${desc}</p>
+        </div>
+      `;
+    }
+
+    function quickSummaryCard(title, main, sub, icon, page, colorClass) {
+      return `
+        <button onclick="navigate('${page}')" class="text-right bg-surface hover:bg-elevated border border-white/5 rounded-2xl p-4 transition-all group">
+          <div class="flex items-center justify-between mb-2">
+            <i data-lucide="${icon}" class="w-5 h-5 ${colorClass}"></i>
+            <i data-lucide="arrow-up-left" class="w-4 h-4 text-gray-600 group-hover:text-white transition"></i>
+          </div>
+          <div class="text-xs text-gray-400">${title}</div>
+          <div class="text-base font-extrabold text-white mt-0.5 truncate">${main}</div>
+          <div class="text-[10px] text-gray-500 mt-0.5">${sub}</div>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 2. TO-DO LIST PAGE (With Overdue Carryover System)
+    // =========================================================================
+    function renderTasks(el) {
+      const dayTasks = state.tasks.filter(t => t.dueDate === selectedDate);
+      const filtered = dayTasks.filter(t => {
+        const stOk = taskFilter === 'all' ? true : taskFilter === 'done' ? t.completed : !t.completed;
+        const catOk = taskCategoryFilter === 'all' || t.category === taskCategoryFilter;
+        return stOk && catOk;
+      });
+      const doneCount = dayTasks.filter(t => t.completed).length;
+      const pct = dayTasks.length ? Math.round((doneCount / dayTasks.length) * 100) : 0;
+      const overdue = getOverdueTasks();
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-white/5 rounded-2xl p-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">مهام اليوم (${getDayInfo(selectedDate).label})</h3>
+            <p class="text-xs text-gray-400 mt-0.5">${doneCount} مكتملة من أصل ${dayTasks.length} مهمة</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-emerald-400">
+              <span>${pct}%</span>
+              <div class="w-28 h-2 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-emerald-500 progress-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+            <button onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i> إضافة مهمة
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            ${['all', 'todo', 'done'].map(f => {
+              const label = f === 'all' ? 'الكل' : f === 'todo' ? 'غير مكتملة' : 'مكتملة';
+              const active = taskFilter === f;
+              return `<button onclick="taskFilter='${f}';renderPage('tasks')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-emerald-600 text-white' : 'bg-surface border border-white/5 text-gray-400 hover:text-white'}">${label}</button>`;
+            }).join('')}
+          </div>
+          <select onchange="taskCategoryFilter=this.value;renderPage('tasks')" class="bg-surface border border-white/10 rounded-xl px-3.5 py-1.5 text-xs text-white focus:outline-none">
+            <option value="all" ${taskCategoryFilter==='all'?'selected':''}>كل الأقسام</option>
+            ${['الدراسة','العبادات','التمرين','القراءة','المهام الشخصية'].map(c => `<option value="${c}" ${taskCategoryFilter===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Tasks List -->
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="bg-surface border border-dashed border-white/10 rounded-2xl p-10 text-center text-gray-400 text-sm">
+              <i data-lucide="clipboard-list" class="w-8 h-8 mx-auto mb-2 text-gray-600"></i>
+              لا توجد مهام في هذه القائمة بعد. أضف أول مهمة لك اليوم!
+            </div>
+          ` : filtered.map(t => taskItemHTML(t)).join('')}
+        </div>
+
+        <!-- Carryover Section (المهام المتأخرة) -->
+        ${overdue.length > 0 ? `
+          <div class="bg-amber-950/20 border border-amber-500/25 rounded-2xl p-5 space-y-3 mt-6">
+            <div class="flex items-center gap-2 text-amber-400 font-bold">
+              <i data-lucide="clock-alert" class="w-5 h-5"></i>
+              <span>المهام المتأخرة (${overdue.length})</span>
+            </div>
+            <p class="text-xs text-gray-400">لا تُحذف المهام غير المكتملة تلقائيًا. يمكنك ترحيل أي مهمة لليوم الحالي دون تكرارها.</p>
+            <div class="space-y-2">
+              ${overdue.map(t => {
+                const origDate = t.originalDate || t.dueDate;
+                const delay = daysBetween(origDate, selectedDate);
+                const delayCount = t.delayCount || 0;
+                return `
+                  <div class="bg-surface/90 border border-white/5 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-sm text-white">${t.title}</div>
+                      <div class="text-[11px] text-amber-400 mt-0.5">التاريخ الأصلي: ${origDate} • متأخرة منذ ${delay} يوم${delayCount > 0 ? ` • عدد مرات الترحيل: ${delayCount}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="carryOverTask('${t.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-1">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> ترحيل لليوم التالي
+                      </button>
+                      <button onclick="toggleTask('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold">إكمال</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function taskItemHTML(t) {
+      const pColor = t.priority === 'عالية' ? 'text-red-400 bg-red-500/10' : t.priority === 'متوسطة' ? 'text-amber-400 bg-amber-500/10' : 'text-blue-400 bg-blue-500/10';
+      return `
+        <div class="bg-surface border ${t.completed ? 'border-emerald-500/25 opacity-80' : 'border-white/5'} rounded-2xl p-4 flex items-start justify-between gap-3 transition">
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <button onclick="toggleTask('${t.id}')" class="mt-0.5 shrink-0 ${t.completed ? 'text-emerald-400 pop-check' : 'text-gray-500 hover:text-emerald-400'}">
+              <i data-lucide="${t.completed ? 'check-circle-2' : 'circle'}" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-sm ${t.completed ? 'line-through text-gray-400' : 'text-white'}">${t.title}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-elevated text-gray-300 font-semibold">${t.category}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${pColor} font-bold">${t.priority}</span>
+                ${t.notes ? `<span class="text-[11px] text-gray-400 truncate max-w-xs">${t.notes}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openTaskModal('${t.id}')" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+            <button onclick="deleteTask('${t.id}')" class="p-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openTaskModal(id = null) {
+      document.getElementById('task-form').reset();
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('task-modal-title').textContent = 'تعديل المهمة';
+        document.getElementById('task-id').value = t.id;
+        document.getElementById('task-title').value = t.title;
+        document.getElementById('task-category').value = t.category;
+        document.getElementById('task-priority').value = t.priority;
+        document.getElementById('task-due-date').value = t.dueDate;
+        document.getElementById('task-notes').value = t.notes || '';
+      } else {
+        document.getElementById('task-modal-title').textContent = 'إضافة مهمة جديدة';
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-due-date').value = selectedDate;
+      }
+      const m = document.getElementById('task-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeTaskModal() {
+      const m = document.getElementById('task-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveTaskForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title').value.trim();
+      const category = document.getElementById('task-category').value;
+      const priority = document.getElementById('task-priority').value;
+      const dueDate = document.getElementById('task-due-date').value;
+      const notes = document.getElementById('task-notes').value.trim();
+      if (!title) return;
+
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) Object.assign(t, { title, category, priority, dueDate, notes });
+        showToast('تم تعديل المهمة بنجاح');
+      } else {
+        state.tasks.push({
+          id: 'task_' + Date.now(),
+          title, category, priority, dueDate, originalDate: dueDate, notes, completed: false, createdAt: new Date().toISOString()
+        });
+        showToast('تمت إضافة المهمة');
+      }
+      saveState();
+      closeTaskModal();
+      renderPage(currentPage);
+    }
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      if (t.completed) showToast('أحسنت! +10 XP');
+      saveState();
+      renderPage(currentPage);
+    }
+    function carryOverTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (!t.originalDate) t.originalDate = t.dueDate;
+      t.delayCount = (t.delayCount || 0) + 1;
+      t.dueDate = selectedDate;
+      saveState();
+      showToast('تم ترحيل المهمة لليوم دون تكرار');
+      renderPage('tasks');
+    }
+    function deleteTask(id) {
+      openConfirmModal('حذف المهمة', 'هل أنت متأكد من حذف هذه المهمة نهائيًا؟', () => {
+        state.tasks = state.tasks.filter(x => x.id !== id);
+        saveState();
+        showToast('تم حذف المهمة', 'info');
+        renderPage(currentPage);
+      });
+    }
+
+    // =========================================================================
+    // 3. STUDY CONTROL CENTER
+    // =========================================================================
+    function renderStudy(el) {
+      const totalLecs = state.lectures.length;
+      const doneLecs = state.lectures.filter(l => l.completed).length;
+      const remLecs = totalLecs - doneLecs;
+      const remDays = Math.max(1, 27 - getDayInfo(selectedDate).dayNum + 1);
+      const neededPerDay = (remLecs / remDays).toFixed(1);
+      const dueTodayCount = state.lectures.filter(l => !l.completed && l.dueDate === selectedDate).length;
+
+      const filteredLecs = state.lectures.filter(l => {
+        const subOk = studySubjectFilter === 'all' || l.subjectId === studySubjectFilter;
+        const stOk = studyStatusFilter === 'all' ? true : studyStatusFilter === 'done' ? l.completed : studyStatusFilter === 'today' ? l.dueDate === selectedDate : !l.completed;
+        return subOk && stOk;
+      });
+
+      el.innerHTML = `
+        <!-- Goal Banner -->
+        <div class="bg-gradient-to-l from-emerald-950/60 via-surface to-surface border border-emerald-500/20 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-gold font-bold mb-1">الهدف النهائي: ZERO BACKLOG – 21 JANUARY</div>
+            <h3 class="text-xl font-black text-white">متبقي <span class="text-emerald-400">${remLecs}</span> محاضرة من أصل ${totalLecs}</h3>
+            <p class="text-xs text-gray-400 mt-1">المعدل المطلوب حاليًا: <span class="text-white font-bold">${neededPerDay} محاضرة/يوم</span> خلال الـ ${remDays} يومًا المتبقية.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            ${dueTodayCount > 0 ? `<div class="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i> مستحق اليوم: ${dueTodayCount} محاضرة</div>` : ''}
+          </div>
+        </div>
+
+        <!-- Subject Summary Table -->
+        <div class="bg-surface border border-white/5 rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-white/5 font-bold text-white flex items-center gap-2">
+            <i data-lucide="table" class="w-4 h-4 text-emerald-400"></i> جدول المواد والتراكم الدراسي
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-elevated/70 text-gray-400 text-xs">
+                <tr>
+                  <th class="p-3.5">المادة</th>
+                  <th class="p-3.5">الإجمالي (تراكم + جديد)</th>
+                  <th class="p-3.5">المكتمل</th>
+                  <th class="p-3.5">المتبقي</th>
+                  <th class="p-3.5 w-48">نسبة الإنجاز</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                ${SUBJECTS_CONFIG.map(s => {
+                  const sLecs = state.lectures.filter(l => l.subjectId === s.id);
+                  const sDone = sLecs.filter(l => l.completed).length;
+                  const sPct = sLecs.length ? Math.round((sDone / sLecs.length) * 100) : 0;
+                  return `
+                    <tr class="hover:bg-white/[0.02]">
+                      <td class="p-3.5 font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>${s.name}
+                      </td>
+                      <td class="p-3.5 text-gray-300">${sLecs.length}</td>
+                      <td class="p-3.5 text-emerald-400 font-bold">${sDone}</td>
+                      <td class="p-3.5 text-amber-400 font-bold">${sLecs.length - sDone}</td>
+                      <td class="p-3.5">
+                        <div class="flex items-center gap-2">
+                          <div class="flex-1 h-2 bg-obsidian rounded-full overflow-hidden"><div class="h-full rounded-full progress-bar-fill" style="width:${sPct}%;background:${s.color}"></div></div>
+                          <span class="text-xs font-bold text-gray-300 w-9">${sPct}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-3">
+          <select onchange="studySubjectFilter=this.value;renderPage('study')" class="bg-surface border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none">
+            <option value="all" ${studySubjectFilter==='all'?'selected':''}>كل المواد</option>
+            ${SUBJECTS_CONFIG.map(s => `<option value="${s.id}" ${studySubjectFilter===s.id?'selected':''}>${s.name}</option>`).join('')}
+          </select>
+          <div class="flex flex-wrap gap-1.5">
+            ${[['all','الكل'],['today','مستحقة اليوم'],['todo','غير مكتملة'],['done','مكتملة']].map(([k,lbl]) => `
+              <button onclick="studyStatusFilter='${k}';renderPage('study')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${studyStatusFilter===k?'bg-emerald-600 text-white':'bg-surface border border-white/5 text-gray-400 hover:text-white'}">${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Lecture List (max 60 visible at once for snappy mobile perf) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${filteredLecs.slice(0, 60).map(l => `
+            <div class="bg-surface border ${l.completed ? 'border-emerald-500/25 opacity-75' : 'border-white/5'} rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${l.type === 'جديدة' ? 'bg-blue-500/15 text-blue-400' : 'bg-white/10 text-gray-300'}">${l.type}</span>
+                  <h4 class="font-bold text-sm text-white mt-1.5">${l.subjectName} — محاضرة #${l.number}</h4>
+                  <div class="text-[11px] text-gray-400 mt-1">أُضيفت: ${l.addedDate}</div>
+                </div>
+                <button onclick="toggleLecture('${l.id}')" class="shrink-0 ${l.completed ? 'text-emerald-400' : 'text-gray-500 hover:text-emerald-400'}">
+                  <i data-lucide="${l.completed ? 'check-circle-2' : 'circle'}" class="w-6 h-6"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px]">
+                <label class="text-gray-400 flex items-center gap-1.5">الاستحقاق:
+                  <select onchange="updateLectureDue('${l.id}', this.value)" class="bg-elevated border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white">
+                    ${CHALLENGE_DATES.map(d => `<option value="${d.iso}" ${l.dueDate===d.iso?'selected':''}>${d.label}</option>`).join('')}
+                  </select>
+                </label>
+                <span class="${l.completed ? 'text-emerald-400 font-bold' : 'text-amber-400'}">${l.completed ? 'مكتملة' : 'متبقية'}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${filteredLecs.length > 60 ? `<p class="text-center text-xs text-gray-500">يتم عرض أول 60 محاضرة. استخدم الفلتر أعلاه لتصفية مادة محددة.</p>` : ''}
+      `;
+    }
+
+    function toggleLecture(id) {
+      const l = state.lectures.find(x => x.id === id);
+      if (!l) return;
+      l.completed = !l.completed;
+      l.completedAt = l.completed ? new Date().toISOString() : null;
+      if (l.completed) showToast(`تم إكمال محاضرة ${l.subjectName} • +20 XP`);
+      saveState();
+      renderPage(currentPage);
+    }
+
+    function updateLectureDue(id, newIso) {
+      const l = state.lectures.find(x => x.id === id);
+      if (!l) return;
+      l.dueDate = newIso;
+      saveState();
+      showToast('تم تعديل موعد المحاضرة');
+    }
+
+    // =========================================================================
+    // 4. DAILY WORSHIP
+    // =========================================================================
+    function renderWorship(el) {
+      const w = ensureWorshipDay(selectedDate);
+      const donePrayers = PRAYERS.filter(p => w.prayers[p.key].done).length;
+      const mosquePrayers = PRAYERS.filter(p => w.prayers[p.key].mosque).length;
+
+      el.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-surface border border-white/5 rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-gray-400">الصلوات المكتملة اليوم</div>
+              <div class="text-2xl font-black text-emerald-400 mt-0.5">${donePrayers} / 5</div>
+            </div>
+            <i data-lucide="moon-star" class="w-8 h-8 text-emerald-500/50"></i>
+          </div>
+          <div class="bg-surface border border-white/5 rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-gray-400">صلوات في المسجد</div>
+              <div class="text-2xl font-black text-gold mt-0.5">${mosquePrayers} / 5</div>
+            </div>
+            <i data-lucide="landmark" class="w-8 h-8 text-gold/50"></i>
+          </div>
+        </div>
+
+        <!-- 5 Prayers -->
+        <div class="bg-surface border border-white/5 rounded-2xl p-5">
+          <h3 class="font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="sun" class="w-5 h-5 text-emerald-400"></i> الصلوات الخمس</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${PRAYERS.map(p => {
+              const st = w.prayers[p.key];
+              return `
+                <div class="p-4 rounded-xl border ${st.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-elevated border-white/5'} space-y-3">
+                  <div class="font-bold text-white text-base text-center">${p.label}</div>
+                  <button onclick="togglePrayer('${p.key}','done')" class="w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${st.done ? 'bg-emerald-600 text-white' : 'bg-obsidian text-gray-300 hover:text-white'}">
+                    <i data-lucide="${st.done ? 'check' : 'circle'}" class="w-3.5 h-3.5"></i> ${st.done ? 'تمت الصلاة' : 'تحديد كمنجزة'}
+                  </button>
+                  <button onclick="togglePrayer('${p.key}','mosque')" class="w-full py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 border ${st.mosque ? 'bg-gold/20 border-gold/40 text-gold' : 'border-white/10 text-gray-400 hover:text-white'}">
+                    <i data-lucide="landmark" class="w-3 h-3"></i> في المسجد
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Adhkar & Quran -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-surface border border-white/5 rounded-2xl p-5">
+            <h3 class="font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="heart" class="w-5 h-5 text-emerald-400"></i> الأذكار اليومية</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${ADHKAR.map(a => {
+                const done = w.adhkar[a.key];
+                return `
+                  <button onclick="toggleAdhkar('${a.key}')" class="p-3.5 rounded-xl border flex items-center justify-between text-sm font-bold transition ${done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-elevated border-white/5 text-gray-300 hover:text-white'}">
+                    <span>${a.label}</span>
+                    <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-surface border border-white/5 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="book-open-check" class="w-5 h-5 text-gold"></i> القرآن الكريم</h3>
+            <div class="grid grid-cols-3 gap-2">
+              ${[['read','قراءة القرآن'],['memorize','حفظ جديد'],['review','مراجعة الحفظ']].map(([k,lbl]) => `
+                <button onclick="toggleQuran('${k}')" class="py-2.5 px-2 rounded-xl border text-xs font-bold ${w.quran[k] ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : 'bg-elevated border-white/5 text-gray-400'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">اسم السورة / مقدار الورد</label>
+              <input value="${w.quran.surah || ''}" onchange="updateQuranSurah(this.value)" placeholder="مثال: سورة الكهف – 5 صفحات" class="w-full bg-elevated border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePrayer(key, field) {
+      const w = ensureWorshipDay(selectedDate);
+      w.prayers[key][field] = !w.prayers[key][field];
+      saveState();
+      renderPage('worship');
+    }
+    function toggleAdhkar(key) {
+      const w = ensureWorshipDay(selectedDate);
+      w.adhkar[key] = !w.adhkar[key];
+      saveState();
+      renderPage('worship');
+    }
+    function toggleQuran(key) {
+      const w = ensureWorshipDay(selectedDate);
+      w.quran[key] = !w.quran[key];
+      saveState();
+      renderPage('worship');
+    }
+    function updateQuranSurah(val) {
+      const w = ensureWorshipDay(selectedDate);
+      w.quran.surah = val;
+      saveState();
+      showToast('تم حفظ ورد القرآن');
+    }
+
+    // =========================================================================
+    // 5. HOME WORKOUT (Single Activity Card per Day)
+    // =========================================================================
+    function renderWorkout(el) {
+      const dayInfo = getDayInfo(selectedDate);
+      const sched = WORKOUT_SCHEDULE[dayInfo.dayOfWeek];
+      const wo = ensureWorkoutDay(selectedDate);
+
+      el.innerHTML = `
+        <div class="bg-surface border ${wo.done ? 'border-emerald-500/40' : 'border-white/5'} rounded-2xl p-6 max-w-2xl mx-auto text-center space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full ${sched.isRest ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300'} text-xs font-bold">
+            ${dayInfo.dayName} • ${sched.isRest ? 'يوم راحة واستشفاء' : 'يوم نشاط'}
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white">${sched.title}</h3>
+          <p class="text-sm text-gray-400">${sched.desc}</p>
+
+          <button onclick="toggleWorkoutDone()" class="w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition ${wo.done ? 'bg-emerald-600 text-white' : 'bg-elevated hover:bg-emerald-600/80 border border-white/10 text-white'}">
+            <i data-lucide="${wo.done ? 'check-circle-2' : 'dumbbell'}" class="w-5 h-5"></i>
+            ${wo.done ? 'تم إكمال نشاط اليوم ✓' : (sched.isRest ? 'تأكيد الالتزام بيوم الراحة' : 'إكمال تمرين اليوم')}
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-right pt-2">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">مستوى النشاط</label>
+              <select onchange="updateWorkoutField('level', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                ${['خفيف','متوسط','ممتاز'].map(lvl => `<option value="${lvl}" ${wo.level===lvl?'selected':''}>${lvl}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">ملاحظات اختيارية</label>
+              <input value="${wo.notes || ''}" onchange="updateWorkoutField('notes', this.value)" placeholder="كيف كان أداؤك اليوم؟" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Schedule Overview -->
+        <div class="bg-surface border border-white/5 rounded-2xl p-5">
+          <h4 class="font-bold text-white mb-3">الجدول الأسبوعي الثابت</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+            ${ARABIC_DAYS.map((name, idx) => {
+              const s = WORKOUT_SCHEDULE[idx];
+              const isToday = idx === dayInfo.dayOfWeek;
+              return `
+                <div class="p-3 rounded-xl border ${isToday ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-elevated border-white/5'}">
+                  <div class="text-xs font-bold ${isToday ? 'text-emerald-400' : 'text-gray-400'}">${name}</div>
+                  <div class="text-xs font-bold text-white mt-1">${s.title}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWorkoutDone() {
+      const wo = ensureWorkoutDay(selectedDate);
+      wo.done = !wo.done;
+      saveState();
+      showToast(wo.done ? 'رائع! تم تسجيل نشاط اليوم' : 'تم إلغاء التحديد');
+      renderPage('workout');
+    }
+    function updateWorkoutField(k, v) {
+      const wo = ensureWorkoutDay(selectedDate);
+      wo[k] = v;
+      saveState();
+    }
+
+    // =========================================================================
+    // 6. BOOK READING
+    // =========================================================================
+    function renderReading(el) {
+      el.innerHTML = `
+        <div class="flex items-center justify-between bg-surface border border-white/5 rounded-2xl p-5">
+          <div>
+            <h3 class="text-lg font-bold text-white">مكتبتي للقراءة</h3>
+            <p class="text-xs text-gray-400">سجّل صفحاتك اليومية وأهم الأفكار المستفادة</p>
+          </div>
+          <button onclick="addNewBookPrompt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> إضافة كتاب
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${state.books.map(b => {
+            const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+            const log = b.logs?.[selectedDate] || { pagesRead: 0, summary: '', takeaways: '' };
+            return `
+              <div class="bg-surface border border-white/5 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-lg font-black text-white flex items-center gap-2"><i data-lucide="book-open" class="w-5 h-5 text-gold"></i> ${b.title}</h4>
+                    <p class="text-xs text-gray-400 mt-0.5">وصلت إلى صفحة <span class="text-white font-bold">${b.currentPage}</span> من ${b.totalPages}</p>
+                  </div>
+                  <div class="text-lg font-black text-emerald-400">${pct}%</div>
+                </div>
+                <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-l from-gold to-emerald-500 rounded-full progress-bar-fill" style="width:${pct}%"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">آخر صفحة وصلت إليها</label>
+                    <input type="number" min="0" value="${b.currentPage}" onchange="updateBookPage('${b.id}', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">إجمالي صفحات الكتاب</label>
+                    <input type="number" min="1" value="${b.totalPages}" onchange="updateBookTotal('${b.id}', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">صفحات قرأتها اليوم</label>
+                    <input type="number" min="0" value="${log.pagesRead}" onchange="updateBookLog('${b.id}', 'pagesRead', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">ملخص يومي</label>
+                    <textarea rows="2" onchange="updateBookLog('${b.id}', 'summary', this.value)" placeholder="ماذا قرأت اليوم؟" class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white">${log.summary || ''}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">أهم الأفكار المستفادة</label>
+                    <textarea rows="2" onchange="updateBookLog('${b.id}', 'takeaways', this.value)" placeholder="أبرز فكرة أو درس..." class="w-full bg-elevated border border-white/10 rounded-xl px-3 py-2 text-sm text-white">${log.takeaways || ''}</textarea>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updateBookPage(id, val) {
+      const b = state.books.find(x => x.id === id);
+      if (b) { b.currentPage = Math.max(0, Number(val) || 0); saveState(); renderPage('reading'); }
+    }
+    function updateBookTotal(id, val) {
+      const b = state.books.find(x => x.id === id);
+      if (b) { b.totalPages = Math.max(1, Number(val) || 200); saveState(); renderPage('reading'); }
+    }
+    function updateBookLog(id, field, val) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      if (!b.logs) b.logs = {};
+      if (!b.logs[selectedDate]) b.logs[selectedDate] = { pagesRead: 0, summary: '', takeaways: '' };
+      b.logs[selectedDate][field] = field === 'pagesRead' ? Number(val) || 0 : val;
+      saveState();
+      showToast('تم حفظ ملاحظات القراءة');
+    }
+    function addNewBookPrompt() {
+      const newId = 'book_' + Date.now();
+      state.books.push({ id: newId, title: 'كتاب جديد (اضغط للتعديل)', totalPages: 200, currentPage: 0, logs: {} });
+      saveState();
+      showToast('تمت إضافة كتاب جديد');
+      renderPage('reading');
+    }
+
+    // =========================================================================
+    // 7. DAILY CHALLENGES
+    // =========================================================================
+    function renderChallenges(el) {
+      const dayInfo = getDayInfo(selectedDate);
+      const ch = DAILY_CHALLENGES[dayInfo.dayNum - 1];
+      const st = ensureChallengeDay(selectedDate);
+
+      el.innerHTML = `
+        <div class="bg-surface border border-white/5 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">تحديات اليوم ${dayInfo.dayNum} (${dayInfo.label})</h3>
+            <p class="text-xs text-gray-400">كل تحدٍ مكتمل يمنحك +15 XP</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-gold/15 text-gold text-xs font-bold">${(st.r?1:0)+(st.a?1:0)+(st.p?1:0)} / 3 مكتملة</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${challengeCard('تحدٍ ديني', 'moon-star', 'text-emerald-400', ch.r[0], ch.r[1], st.r, 'r')}
+          ${challengeCard('تحدٍ علمي', 'graduation-cap', 'text-purple-400', ch.a[0], ch.a[1], st.a, 'a')}
+          ${challengeCard('تحدٍ جسدي', 'dumbbell', 'text-blue-400', ch.p[0], ch.p[1], st.p, 'p')}
+        </div>
+      `;
+    }
+
+    function challengeCard(type, icon, color, title, desc, done, key) {
+      return `
+        <div class="bg-surface border ${done ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-white/5'} rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold ${color} flex items-center gap-1.5"><i data-lucide="${icon}" class="w-4 h-4"></i> ${type}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-gray-400'}">${done ? 'مُنجز' : 'قيد الانتظار'}</span>
+            </div>
+            <h4 class="text-lg font-extrabold text-white">${title}</h4>
+            <p class="text-sm text-gray-400 mt-1.5">${desc}</p>
+          </div>
+          <button onclick="toggleChallenge('${key}')" class="w-full py-2.5 rounded-xl font-bold text-sm transition ${done ? 'bg-emerald-600 text-white' : 'bg-elevated hover:bg-emerald-600/80 border border-white/10 text-white'}">
+            ${done ? 'مكتمل ✓' : 'إكمال التحدي (+15 XP)'}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleChallenge(key) {
+      const st = ensureChallengeDay(selectedDate);
+      st[key] = !st[key];
+      if (st[key]) showToast('تم إنجاز التحدي! +15 XP');
+      saveState();
+      renderPage(currentPage);
+    }
+
+    // =========================================================================
+    // 8. SLEEP & WAKE TRACKER
+    // =========================================================================
+    function renderSleep(el) {
+      const s = ensureSleepDay(selectedDate);
+      const isLow = s.duration < 6.5;
+      const wakeOk = s.waketime <= '04:15';
+
+      el.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="bg-surface border border-white/5 rounded-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold text-white">تتبع النوم والاستيقاظ</h3>
+                <p class="text-xs text-gray-400">الهدف المفضل للاستيقاظ: <span class="text-gold font-bold">04:00 صباحًا</span></p>
+              </div>
+              <div class="text-center px-4 py-2 rounded-xl bg-elevated border border-white/5">
+                <div class="text-[10px] text-gray-400">عدد الساعات</div>
+                <div class="text-xl font-black ${isLow ? 'text-amber-400' : 'text-emerald-400'}">${s.duration} س</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">وقت النوم</label>
+                <input type="time" value="${s.bedtime}" onchange="updateSleep('bedtime', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-4 py-3 text-white text-base" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">وقت الاستيقاظ</label>
+                <input type="time" value="${s.waketime}" onchange="updateSleep('waketime', this.value)" class="w-full bg-elevated border border-white/10 rounded-xl px-4 py-3 text-white text-base" />
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border ${isLow ? 'bg-amber-950/20 border-amber-500/30 text-amber-300' : 'bg-emerald-950/20 border-emerald-500/30 text-emerald-300'} text-sm flex items-start gap-2.5">
+              <i data-lucide="${isLow ? 'alert-triangle' : 'check-circle-2'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+              <span>${isLow ? 'تنبيه ودي: ساعات نومك أقل من 6.5 ساعات. النوم الكافي جزء أساسي من التركيز والنجاح في الدراسة وليس عائقًا أمامه.' : 'ممتاز! حصلت على قسط كافٍ من النوم لدعم تركيزك وصحتك.'}</span>
+            </div>
+
+            <div class="text-xs text-gray-400 flex items-center justify-between pt-2 border-t border-white/5">
+              <span>الالتزام بموعد الاستيقاظ (04:00 ص):</span>
+              <span class="font-bold ${wakeOk ? 'text-emerald-400' : 'text-amber-400'}">${wakeOk ? 'ملتزم ✓' : 'متأخر قليلًا'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSleep(field, val) {
+      const s = ensureSleepDay(selectedDate);
+      s[field] = val;
+      const [bh, bm] = s.bedtime.split(':').map(Number);
+      const [wh, wm] = s.waketime.split(':').map(Number);
+      let mins = (wh * 60 + wm) - (bh * 60 + bm);
+      if (mins <= 0) mins += 24 * 60;
+      s.duration = Number((mins / 60).toFixed(1));
+      saveState();
+      renderPage('sleep');
+    }
+
+    // =========================================================================
+    // 9. PERSONAL HABITS
+    // =========================================================================
+    function renderHabits(el) {
+      el.innerHTML = `
+        <div class="bg-surface border border-white/5 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">العادات الشخصية</h3>
+            <p class="text-xs text-gray-400">بياناتك هنا خاصة بك ومحفوظة محليًا على جهازك فقط</p>
+          </div>
+          <form onsubmit="addHabit(event)" class="flex gap-2">
+            <input id="new-habit-input" required placeholder="أضف عادة جديدة..." class="bg-elevated border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">إضافة</button>
+          </form>
+        </div>
+
+        <div class="space-y-2.5">
+          ${state.habits.length === 0 ? `
+            <div class="bg-surface border border-dashed border-white/10 rounded-2xl p-10 text-center text-gray-400 text-sm">
+              لم تضف عادات شخصية بعد. ابدأ بإضافة عادة صغيرة تحب الالتزام بها يوميًا!
+            </div>
+          ` : state.habits.map(h => {
+            const doneToday = !!h.history?.[selectedDate];
+            const totalDone = Object.values(h.history || {}).filter(Boolean).length;
+            return `
+              <div class="bg-surface border ${doneToday ? 'border-emerald-500/30' : 'border-white/5'} rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <button onclick="toggleHabit('${h.id}')" class="${doneToday ? 'text-emerald-400' : 'text-gray-500 hover:text-emerald-400'}">
+                    <i data-lucide="${doneToday ? 'check-circle-2' : 'circle'}" class="w-6 h-6"></i>
+                  </button>
+                  <div>
+                    <div class="font-bold text-sm text-white">${h.name}</div>
+                    <div class="text-[11px] text-gray-400">إجمالي الأيام المكتملة: <span class="text-emerald-400 font-bold">${totalDone}</span> / 27</div>
+                  </div>
+                </div>
+                <button onclick="deleteHabit('${h.id}')" class="p-2 rounded-lg text-gray-500 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-habit-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.habits.push({ id: 'hab_' + Date.now(), name, history: {} });
+      inp.value = '';
+      saveState();
+      showToast('تمت إضافة العادة');
+      renderPage('habits');
+    }
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      if (!h.history) h.history = {};
+      h.history[selectedDate] = !h.history[selectedDate];
+      saveState();
+      renderPage('habits');
+    }
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+      renderPage('habits');
+    }
+
+    // =========================================================================
+    // 10. ANALYTICS PAGE (Live Chart.js)
+    // =========================================================================
+    function renderAnalytics(el) {
+      const dayPct = getDayCompletionPercent(selectedDate);
+      const overallPct = getOverallCompletionPercent();
+      const doneLecs = state.lectures.filter(l => l.completed).length;
+      const remLecs = state.lectures.length - doneLecs;
+      const doneTasks = state.tasks.filter(t => t.completed).length;
+      const overdueCount = getOverdueTasks().length;
+      const streak = getStreakDays();
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          ${statCard('إنجاز اليوم', `${dayPct}%`, 'activity', 'text-emerald-400')}
+          ${statCard('الإنجاز الإجمالي', `${overallPct}%`, 'target', 'text-gold')}
+          ${statCard('مهام مكتملة', doneTasks, 'check-square', 'text-emerald-400')}
+          ${statCard('مهام متأخرة', overdueCount, 'clock-alert', 'text-amber-400')}
+          ${statCard('محاضرات مكتملة', doneLecs, 'graduation-cap', 'text-purple-400')}
+          ${statCard('محاضرات متبقية', remLecs, 'layers', 'text-blue-400')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-surface border border-white/5 rounded-2xl p-5">
+            <h4 class="font-bold text-white mb-4">تقدم المواد (المكتمل vs المتبقي)</h4>
+            <div class="h-64"><canvas id="chart-subjects"></canvas></div>
+          </div>
+          <div class="bg-surface border border-white/5 rounded-2xl p-5">
+            <h4 class="font-bold text-white mb-4">الأداء اليومي خلال أيام التحدي</h4>
+            <div class="h-64"><canvas id="chart-daily"></canvas></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-surface border border-white/5 rounded-2xl p-5 flex flex-col items-center">
+            <h4 class="font-bold text-white mb-4">حلقة الإنجاز الإجمالية</h4>
+            <div class="h-48 w-48"><canvas id="chart-ring"></canvas></div>
+          </div>
+          <div class="bg-surface border border-white/5 rounded-2xl p-5 lg:col-span-2">
+            <h4 class="font-bold text-white mb-4">الأداء الأسبوعي (متوسط الإنجاز %)</h4>
+            <div class="h-48"><canvas id="chart-weekly"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      const textColor = '#9ca3af';
+      const gridColor = 'rgba(255,255,255,0.06)';
+
+      // 1. Bar Chart: Subjects
+      activeCharts.subjects = new Chart(document.getElementById('chart-subjects'), {
+        type: 'bar',
+        data: {
+          labels: SUBJECTS_CONFIG.map(s => s.name),
+          datasets: [
+            { label: 'مكتمل', data: SUBJECTS_CONFIG.map(s => state.lectures.filter(l => l.subjectId === s.id && l.completed).length), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'متبقي', data: SUBJECTS_CONFIG.map(s => state.lectures.filter(l => l.subjectId === s.id && !l.completed).length), backgroundColor: '#2a2f3a', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } }, plugins: { legend: { labels: { color: '#fff' } } } }
+      });
+
+      // 2. Line Chart: Daily completion %
+      activeCharts.daily = new Chart(document.getElementById('chart-daily'), {
+        type: 'line',
+        data: {
+          labels: CHALLENGE_DATES.map(d => `ي${d.dayNum}`),
+          datasets: [{
+            label: 'نسبة الإنجاز %',
+            data: CHALLENGE_DATES.map(d => getDayCompletionPercent(d.iso)),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.12)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: textColor, maxTicksLimit: 9 }, grid: { display: false } }, y: { min: 0, max: 100, ticks: { color: textColor }, grid: { color: gridColor } } }, plugins: { legend: { labels: { color: '#fff' } } } }
+      });
+
+      // 3. Doughnut Ring
+      activeCharts.ring = new Chart(document.getElementById('chart-ring'), {
+        type: 'doughnut',
+        data: {
+          labels: ['مُنجز', 'متبقي'],
+          datasets: [{ data: [overallPct, Math.max(0, 100 - overallPct)], backgroundColor: ['#10b981', '#1a1e24'], borderWidth: 0 }]
+        },
+        options: { cutout: '72%', plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } } }
+      });
+
+      // 4. Weekly Bar Chart
+      const weekAvg = [0,1,2,3].map(wIdx => {
+        const slice = CHALLENGE_DATES.slice(wIdx*7, (wIdx+1)*7);
+        if (!slice.length) return 0;
+        return Math.round(slice.reduce((a, d) => a + getDayCompletionPercent(d.iso), 0) / slice.length);
+      });
+      activeCharts.weekly = new Chart(document.getElementById('chart-weekly'), {
+        type: 'bar',
+        data: {
+          labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'],
+          datasets: [{ label: 'متوسط الإنجاز %', data: weekAvg, backgroundColor: '#eab308', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { min: 0, max: 100, ticks: { color: textColor }, grid: { color: gridColor } } }, plugins: { legend: { display: false } } }
+      });
+    }
+
+    // =========================================================================
+    // 11. SETTINGS & BACKUP
+    // =========================================================================
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="bg-blue-950/20 border border-blue-500/25 rounded-2xl p-5 text-sm text-blue-200 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-blue-400 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-bold mb-1">تنبيه حفظ البيانات المحلي</div>
+              <p class="text-xs text-blue-200/80 leading-relaxed">يتم حفظ جميع بياناتك تلقائيًا داخل هذا المتصفح وعلى نفس الجهاز فقط باستخدام LocalStorage. البيانات لا تتزامن تلقائيًا بين الأجهزة؛ لذا يُنصح بتصدير نسخة احتياطية JSON بين الحين والآخر.</p>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-white/5 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-white text-lg">إدارة النسخ الاحتياطي</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="exportBackup()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Export Backup (JSON)
+              </button>
+              <label class="py-3 px-4 rounded-xl bg-elevated hover:bg-white/10 border border-white/10 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-gold"></i> Import Backup (JSON)
+                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-red-500/20 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-bold text-red-400">إعادة ضبط البيانات (Reset Data)</h4>
+              <p class="text-xs text-gray-400 mt-0.5">سيؤدي هذا إلى مسح جميع الإنجازات والعودة للحالة الابتدائية.</p>
+            </div>
+            <button onclick="resetAllData()" class="px-5 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/40 text-red-300 hover:text-white font-bold text-sm transition shrink-0">
+              مسح البيانات
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `level_up_hassan_backup_${selectedDate}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية بنجاح');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.lectures || !parsed.tasks) throw new Error('Invalid');
+          state = parsed;
+          saveState();
+          showToast('تمت استعادة البيانات بنجاح');
+          renderPage('settings');
+        } catch {
+          showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      openConfirmModal('إعادة ضبط البيانات بالكامل', 'هل أنت متأكد من مسح كل المهام والمحاضرات والإنجازات والبدء من الصفر؟ لا يمكن التراجع عن هذا الإجراء.', () => {
+        state = createDefaultState();
+        saveState();
+        showToast('تمت إعادة ضبط البيانات', 'info');
+        navigate('dashboard');
+      });
+    }
+
+    // =========================================================================
+    // PRINTABLE DAILY REPORT MODAL
+    // =========================================================================
+    function openReportModal() {
+      const dayInfo = getDayInfo(selectedDate);
+      const nextQuote = DAILY_QUOTES[Math.min(26, dayInfo.dayNum)];
+      const dayTasks = state.tasks.filter(t => t.dueDate === selectedDate);
+      const doneTasks = dayTasks.filter(t => t.completed);
+      const todoTasks = dayTasks.filter(t => !t.completed);
+      const doneLecsToday = state.lectures.filter(l => l.completed && (l.dueDate === selectedDate || (l.completedAt && l.completedAt.startsWith(selectedDate))));
+      const c = ensureChallengeDay(selectedDate);
+      const s = ensureSleepDay(selectedDate);
+      const pct = getDayCompletionPercent(selectedDate);
+
+      document.getElementById('report-date-label').textContent = `${dayInfo.dayName} • ${dayInfo.label} (اليوم ${dayInfo.dayNum} من 27)`;
+      document.getElementById('report-body').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-elevated print-border border border-white/5">
+            <div class="text-xs text-gray-400">نسبة إنجاز اليوم</div>
+            <div class="text-2xl font-black text-emerald-400">${pct}%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-elevated print-border border border-white/5">
+            <div class="text-xs text-gray-400">المحاضرات المنجزة</div>
+            <div class="text-2xl font-black text-white print-dark-text">${doneLecsToday.length}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-elevated print-border border border-white/5">
+            <div class="text-xs text-gray-400">ساعات النوم</div>
+            <div class="text-2xl font-black text-gold">${s.duration} س</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-elevated print-border border border-white/5">
+            <h4 class="font-bold text-emerald-400 mb-2">المهام المكتملة (${doneTasks.length})</h4>
+            <ul class="list-disc list-inside text-xs text-gray-300 print-dark-text space-y-1">
+              ${doneTasks.length ? doneTasks.map(t => `<li>${t.title}</li>`).join('') : '<li>لا توجد مهام مكتملة مسجلة اليوم.</li>'}
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-elevated print-border border border-white/5">
+            <h4 class="font-bold text-amber-400 mb-2">المهام غير المكتملة (${todoTasks.length})</h4>
+            <ul class="list-disc list-inside text-xs text-gray-300 print-dark-text space-y-1">
+              ${todoTasks.length ? todoTasks.map(t => `<li>${t.title}</li>`).join('') : '<li>أتممت جميع مهامك المسجلة!</li>'}
+            </ul>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-elevated print-border border border-white/5">
+          <h4 class="font-bold text-white print-dark-text mb-1">التحديات اليومية</h4>
+          <p class="text-xs text-gray-300 print-dark-text">ديني: ${c.r ? 'مُنجز ✓' : 'لم يُنجز'} • علمي: ${c.a ? 'مُنجز ✓' : 'لم يُنجز'} • جسدي: ${c.p ? 'مُنجز ✓' : 'لم يُنجز'}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-950/30 print-border border border-emerald-500/25 text-center">
+          <div class="text-[11px] text-gold font-bold mb-1">جملة تحفيزية لليوم التالي</div>
+          <p class="text-sm font-bold text-white print-dark-text">"${nextQuote}"</p>
+        </div>
+      `;
+
+      const m = document.getElementById('report-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeReportModal() {
+      const m = document.getElementById('report-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDaySelectors();
+      updateHeaderAndSidebarStats();
+      navigate('dashboard');
+    });
+  </script>
+</body>
+</html>
